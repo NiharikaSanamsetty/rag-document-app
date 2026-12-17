@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RAG Document Q&amp;A</title>
+<style>
+  :root { --navy:#0b2545; --teal:#0e9594; --bg:#f4f7fa; --card:#fff; --text:#1c2b3a; --muted:#5b6b7b; --border:#dbe4ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); }
+  header { background: linear-gradient(120deg, var(--navy), #0e4d64); color:#fff; padding:28px 20px; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; opacity:.85; }
+  main { max-width:860px; margin:24px auto; padding:0 16px 48px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:18px; }
+  .card h2 { margin:0 0 12px; font-size:17px; }
+  button { background:var(--teal); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:14px; cursor:pointer; }
+  button.secondary { background:#e8eff5; color:var(--navy); }
+  button:disabled { opacity:.55; cursor:default; }
+  input[type="text"] { width:100%; padding:12px; border:1px solid var(--border); border-radius:8px; font-size:15px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .row .grow { flex:1; min-width:220px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .status { margin-top:10px; font-size:14px; }
+  .answer { font-size:16px; line-height:1.6; white-space:pre-wrap; }
+  .source { border-left:3px solid var(--teal); background:#f0f7f7; padding:10px 12px; margin:10px 0; border-radius:0 8px 8px 0; }
+  .source .meta { font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .source .text { font-size:14px; line-height:1.5; }
+  .samples button { margin:4px 6px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RAG Document Q&amp;A</h1>
+  <p>Upload a document, ask questions, and get answers grounded in your documents — with citations.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Add documents</h2>
+    <div class="row">
+      <input type="file" id="file" accept=".pdf,.txt,.md" />
+      <button id="upload">Upload &amp; index</button>
+      <button id="sample" class="secondary">Load sample handbook</button>
+      <button id="clear" class="secondary">Clear</button>
+    </div>
+    <p class="muted">Supported: PDF, TXT, Markdown. Documents are indexed in memory for this session.</p>
+    <div class="status" id="docStatus">No documents indexed yet.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Ask a question</h2>
+    <div class="row">
+      <div class="grow"><input type="text" id="question" placeholder="e.g. How many vacation days do employees get?" /></div>
+      <button id="ask">Ask</button>
+    </div>
+    <div class="samples">
+      <p class="muted">Try a sample question:</p>
+      <button class="secondary sample-q">How many vacation days do employees get?</button>
+      <button class="secondary sample-q">What is the remote work policy?</button>
+      <button class="secondary sample-q">How much is the annual learning budget?</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2>Answer</h2>
+    <div class="answer" id="answer"></div>
+    <h2 style="margin-top:20px;">Sources</h2>
+    <div id="sources"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function refreshStatus() {
+  const res = await fetch("/api/health");
+  const data = await res.json();
+  $("docStatus").textContent = data.chunks
+    ? `Indexed: ${data.documents.join(", ")} (${data.chunks} chunks, mode: ${data.mode})`
+    : "No documents indexed yet.";
+}
+
+$("upload").onclick = async () => {
+  const file = $("file").files[0];
+  if (!file) { alert("Choose a PDF, TXT, or MD file first."); return; }
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/documents", { method: "POST", body: form });
+  const data = await res.json();
+  if (!res.ok) { alert(data.detail || "Upload failed."); return; }
+  await refreshStatus();
+};
+
+$("sample").onclick = async () => {
+  await fetch("/api/sample", { method: "POST" });
+  await refreshStatus();
+};
+
+$("clear").onclick = async () => {
+  await fetch("/api/documents", { method: "DELETE" });
+  $("resultCard").hidden = true;
+  await refreshStatus();
+};
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (!question) { alert("Type a question first."); return; }
+  $("ask").disabled = true;
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, top_k: 4 }),
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || "Something went wrong."); return; }
+    $("answer").textContent = data.answer;
+    $("sources").innerHTML = data.sources.length
+      ? data.sources.map((s) => `
+          <div class="source">
+            <div class="meta">[${s.citation}] ${s.document}${s.page ? ", page " + s.page : ""} · chunk ${s.chunk_id} · similarity ${s.score}</div>
+            <div class="text"></div>
+          </div>`).join("")
+      : '<p class="muted">No sources — the documents do not contain this answer.</p>';
+    // Set source text safely (no HTML injection from document content).
+    document.querySelectorAll(".source .text").forEach((el, i) => {
+      el.textContent = data.sources[i].text;
+    });
+    $("resultCard").hidden = false;
+  } finally {
+    $("ask").disabled = false;
+  }
+}
+
+$("ask").onclick = ask;
+$("question").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+document.querySelectorAll(".sample-q").forEach((btn) => {
+  btn.onclick = () => { $("question").value = btn.textContent; ask(); };
+});
+
+refreshStatus();
+</script>
+</body>
+</html>

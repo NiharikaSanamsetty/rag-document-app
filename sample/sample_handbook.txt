@@ -1,0 +1,31 @@
+Northwind Labs Employee Handbook (Sample Document)
+
+This is a sample document included with the RAG Document Q&A app so you can try the demo instantly. Northwind Labs is a fictional company, and every policy below is made up for demonstration purposes only.
+
+Vacation and Time Off
+
+Full-time employees at Northwind Labs receive 20 days of paid vacation per year. Vacation days are accrued monthly, and employees may carry over up to 5 unused vacation days into the next calendar year. Vacation requests longer than five consecutive days should be submitted at least three weeks in advance through the HR portal. Managers approve or decline vacation requests within five business days.
+
+Sick Leave
+
+Employees receive 10 paid sick days per year. Sick leave does not carry over to the next year. If an employee is sick for more than three consecutive days, a doctor's note is required when returning to work. Employees should notify their manager before 9 a.m. on any day they will be absent due to illness.
+
+Remote Work Policy
+
+Northwind Labs follows a hybrid work model. Employees work from the office on Tuesdays and Thursdays, and may work remotely on Mondays, Wednesdays, and Fridays. Fully remote arrangements require written approval from a department head. The company provides a one-time home office stipend of 500 dollars for a desk, chair, or monitor. Remote employees must be available on chat and email during core hours from 10 a.m. to 4 p.m. local time.
+
+Health Benefits
+
+Northwind Labs covers 90 percent of the monthly health insurance premium for employees and 60 percent for dependents. Dental and vision coverage are included at no extra cost. New employees become eligible for health benefits on the first day of the month after their start date. The company also offers a wellness program that reimburses up to 600 dollars per year for gym memberships and fitness classes.
+
+Learning and Development
+
+Every employee receives an annual learning budget of 2000 dollars for courses, books, and conferences. The learning budget can be used for online courses, certification exams, and professional conferences related to the employee's role. Unused learning budget does not roll over to the next year. Employees who complete a certification are encouraged to share what they learned with their team in a short presentation.
+
+Equipment and IT Support
+
+New employees receive a laptop, a monitor, a keyboard, and a mouse on their first day. Laptops are refreshed every three years. For IT support, employees can open a ticket in the help desk portal, and the IT team responds within one business day. Lost or damaged equipment should be reported to IT support immediately. Employees must enable two-factor authentication on all company accounts.
+
+Performance Reviews
+
+Performance reviews happen twice a year, in June and December. Each review includes a self-assessment, manager feedback, and goal setting for the next six months. Salary adjustments are decided during the December review cycle. Employees are encouraged to keep a running list of their accomplishments throughout the year to make reviews easier.
